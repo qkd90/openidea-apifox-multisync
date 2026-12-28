@@ -2,7 +2,7 @@
 
 在 OpenIDEA 中扫描 Python、Go、Java 接口，预览 OpenAPI，按接口、文件、目录或整个扫描范围同步到 Apifox。开启保存时同步后，只发送新增或发生变化的接口及其关联模型。
 
-[下载最新安装包](https://github.com/qkd90/openidea-apifox-sync/releases/latest) · [Apifox 官方导入 API](https://apifox-openapi.apifox.cn/api-173409873) · [OpenIDEA 插件文档](https://openidea.sh/zh/plugins/quickstart)
+[下载最新安装包](https://github.com/qkd90/openidea-apifox-sync/releases/latest) · [Apifox 官方导入 API](https://apifox-openapi.apifox.cn/api-173409873) · [OpenIDEA 插件文档](https://openidea.sh/zh/plugins/quickstart) · [维护者发版](#维护者发版)
 
 ## 安装和首次使用
 
@@ -100,28 +100,61 @@ openidea-plugin check .
 openidea-plugin pack --out dist/qkd90.apifox-sync-0.1.1.oiplugin
 ```
 
-上面的打包命令仅供本地调试。维护者构建发布包时应向 `openidea-plugin pack` 传入 `--publisher qkd90` 和 `--key` 指定的仓库外密钥文件。
+上面的打包命令仅供本地调试。正式发布请按[维护者发版](#维护者发版)操作，脚本会使用发布者密钥签名。
 
 `inspect` 只执行静态扫描并将清单或文档输出到标准输出。自动化测试使用匿名样例和 SDK 的 MockHost，不需要 Apifox 账号。
 
 ## 维护者发版
 
-在插件仓库的 `main` 分支执行下面的命令，把示例版本换成你的新版本号。也可以在 PowerShell 7 下运行 `.\release.ps1 -Version 0.1.2`。
+**每次手动输入本次要发布的完整版本号。** 发布 `1.0.0` 后，项目版本保留为 `1.0.0`。下次要发 `1.0.1` 就输入 `1.0.1`，从 `1.0.99` 升到 `1.1.0` 也要手动输入 `1.1.0`。脚本不会自动加一或进位。
+
+### 第一步　检查版本和待发布的改动
+
+在 `openidea-apifox-sync` 仓库根目录打开 PowerShell，确认当前分支是 `main`，再查看 [plugin.toml](plugin.toml) 中的当前版本。
+
+```powershell
+git status --short --branch
+Select-String -Path .\plugin.toml -Pattern '^version ='
+```
+
+- 新版本用三段数字表示，必须高于当前版本。下文以从 `0.1.1` 升到 `0.1.2` 为例，请把命令里的 `0.1.2` 换成你的目标版本。无需提前修改版本文件或创建标签。
+- 确认本地未推送的提交和本次改动都可以公开。脚本会一并提交已跟踪的插件源码、测试、示例、语言文件、图标、许可证和发版相关文件的修改。新增源码先用 `git add -- 文件路径` 逐个选定。同一文件只暂存了部分修改，或存在范围外的已跟踪改动时，脚本会停止。
+
+### 第二步　预演（可选）
+
+```powershell
+.\release.cmd 0.1.2 --dry-run
+```
+
+看到“预演通过”后即可用同一版本号正式发布。预演会读取 GitHub 状态，在临时副本中更新版本、运行测试和 Clippy、构建 Wasm、签名并执行 `openidea-plugin check`。它不会修改源码、推送分支或发布 Release。首次市场登记尚未合并时，可以预演，正式发布需等登记合并。
+
+### 第三步　正式发布到 GitHub
 
 ```powershell
 .\release.cmd 0.1.2
 ```
 
-脚本会更新版本号和版本说明，运行测试、Clippy 和 Wasm 构建，用原发布者密钥签名并运行 `openidea-plugin check`。随后它会提交源码、同时推送 `main` 和对应标签，上传安装包及 `SHA256SUMS`，校验 GitHub 附件后发布 Release。
+**这条命令会公开发布。** 脚本会重新执行检查，提交新版源码，同时推送 `main` 和 `v0.1.2` 标签。随后上传签名安装包和 `SHA256SUMS`，校验附件后发布 [GitHub Release](https://github.com/qkd90/openidea-apifox-sync/releases)。
 
-市场更新使用[官方登记仓库](https://github.com/l0ng-ai/openidea-plugins#publishing-a-plugin)的最新 `main` 作为起点，只在发布者的 Fork 新建独立分支，为 `plugins/qkd90.apifox-sync.toml` 追加版本记录。**最后打开终端显示的链接，检查差异并自行点击 Create pull request**。链接同时保存在 `dist/v0.1.2/PR.txt`。脚本不会提交 PR，也不会改动 Fork 的 `main`。
+脚本还会基于[官方市场仓库](https://github.com/l0ng-ai/openidea-plugins#publishing-a-plugin)的最新 `main`，在自己的 Fork 中创建 `apifox-sync-v0.1.2` 分支，追加本次版本记录。无需手动同步 Fork 或编辑 TOML。
 
-- 想先检查构建和签名，可运行 `.\release.cmd 0.1.2 --dry-run` 或 `.\release.ps1 -Version 0.1.2 -DryRun`。预演仅在临时副本中改版本，会读取远端状态，不会推送。首次登记尚未合并时，预演会使用 Fork 中的待审记录。
-- 发布会带上本地尚未推送的提交，以及已跟踪的 Rust 源码、测试、示例、语言文件、图标、许可证和版本相关文件的修改。新源码请先用 `git add` 选定，部分暂存和范围外的修改会中止发布。先检查 `git status`，确认内容可以公开。
-- 网络中断后，在工作区与本次发布提交一致时重新执行同一版本命令即可补传缺失附件。脚本拒绝覆盖冲突标签、同名不同内容的附件或已存在的其他分支内容。
-- 环境需要 Git、GitHub CLI、Python 3.11+（或 Python 3.10 加 tomli）、Rust 工具链及 `wasm32-wasip2`。使用发布者账号的 GitHub CLI 登录或现有 Git 凭据管理器。默认密钥位于用户主目录下的 `.openidea-publisher/qkd90.key`。密钥须放在源码仓库外，严禁提交。
-- 支持 `OPENIDEA_PYTHON`、`OPENIDEA_SIGNING_KEY` 和 `OPENIDEA_PLUGIN_CLI` 指定本机文件路径。Windows 会识别当前盘的 `OpenIDEADev` 工具链，也可指定 `OPENIDEA_DEV_HOME`。若没有现成的官方 CLI，首次运行会从锁定的 OpenIDEA 源码在 `target/openidea-cli` 下编译。
-- 发布脚本位于 [release.py](.github/release.py)。运行 `python -I -B .github/test_release.py` 可在临时 Git 仓库测试发布及重试流程，测试只用模拟的 GitHub Release 和安装包。
+### 第四步　手动提交市场 PR
+
+1. 打开终端最后打印的链接。关闭终端后，也可以从 `dist/v0.1.2/PR.txt` 找回链接，目录名随版本变化。
+2. 确认目标是 `l0ng-ai/openidea-plugins` 的 `main`，来源是 `qkd90/openidea-plugins` 的本次发版分支。
+3. 检查 **Files changed**，应只有 `plugins/qkd90.apifox-sync.toml` 新增一段 `[[versions]]`，版本、下载地址和 SHA-256 应与本次 Release 一致。
+4. 核对预填的标题和说明，点击 **Create pull request**。脚本只生成链接，提交后可在该 PR 查看自动检查和审核进度。
+
+### 发布中断时
+
+如果已生成发版提交，上传或推送时网络中断，请保持工作区与该提交一致，**用同一个版本号重跑第三步**。脚本会核对已有附件并补传缺失部分。遇到标签冲突、同名附件内容不同或市场分支内容不符时，请先核对远端，脚本不会强制覆盖。
+
+### 首次配置或更换电脑
+
+- 安装 Git、GitHub CLI、Python 3.11+（或 Python 3.10 加 tomli）、Rust 工具链和 `wasm32-wasip2`。使用发布者账号登录 GitHub CLI，或沿用 Git 凭据管理器中的登录。
+- 默认使用用户主目录下的 `.openidea-publisher/qkd90.key` 签名。请保留原密钥，放在源码仓库外，严禁提交。
+- 可通过 `OPENIDEA_PYTHON`、`OPENIDEA_SIGNING_KEY`、`OPENIDEA_PLUGIN_CLI` 指定本机文件路径。Windows 会识别当前盘的 `OpenIDEADev` 工具链，也可通过 `OPENIDEA_DEV_HOME` 指定。缺少官方 CLI 时，脚本会从锁定的 OpenIDEA 源码编译到 `target/openidea-cli`。
+- [发布脚本](.github/release.py)的流程测试可用 `python -I -B .github/test_release.py` 运行。测试使用临时 Git 仓库、模拟的 GitHub Release 和安装包。
 
 ## 许可证
 
