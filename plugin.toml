@@ -1,11 +1,11 @@
 id = "qkd90.apifox-sync"
-name = "Apifox Sync"
-version = "0.1.1"
-change-notes = "Publisher-signed package with installation and permission details."
+name = "Apifox MultiSync"
+version = "0.1.2"
+change-notes = "Renamed to Apifox MultiSync. Existing installations can update in place with the same plugin ID and permissions."
 description = "Preview OpenAPI from Python, Go and Java. Sync selected endpoints or changes on save to Apifox."
 authors = ["qkd90"]
 license = "MIT"
-homepage = "https://github.com/qkd90/openidea-apifox-sync"
+homepage = "https://github.com/qkd90/openidea-apifox-multisync"
 categories = ["tools"]
 icon = "icon.svg"
 engines.openidea = "^1.21"
@@ -31,64 +31,64 @@ description = "Only used for imports at api.apifox.com."
 
 [[contributes.views]]
 id = "routes"
-title = "Apifox Sync"
+title = "Apifox MultiSync"
 icon = "icon.svg"
 location = "left"
 
 [[contributes.commands]]
 id = "open"
-title = "Apifox Sync: Open API Explorer"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Open API Explorer"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "scope"
-title = "Apifox Sync: Set Source Directory and URL Prefix"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Set Source Directory and URL Prefix"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "configure"
-title = "Apifox Sync: Configure Apifox Destination"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Configure Apifox Destination"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "scan"
-title = "Apifox Sync: Scan Saved Sources"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Scan Saved Sources"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "preview"
-title = "Apifox Sync: Preview OpenAPI JSON"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Preview OpenAPI JSON"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "select"
-title = "Apifox Sync: Choose APIs to Upload"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Choose APIs to Upload"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "current"
-title = "Apifox Sync: Upload Current File or Folder"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Upload Current File or Folder"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "sync"
-title = "Apifox Sync: Upload All Scanned APIs"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Upload All Scanned APIs"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "auto"
-title = "Apifox Sync: Toggle Sync on Save"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Toggle Sync on Save"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "spec"
-title = "Apifox Sync: Upload an OpenAPI JSON File"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Upload an OpenAPI JSON File"
+category = "Apifox MultiSync"
 
 [[contributes.commands]]
 id = "permissions"
-title = "Apifox Sync: Review Permissions"
-category = "Apifox Sync"
+title = "Apifox MultiSync: Review Permissions"
+category = "Apifox MultiSync"
 
 [[contributes.menus]]
 menu = "tools"
@@ -97,34 +97,34 @@ command = "open"
 [[contributes.menus]]
 menu = "editor.context"
 command = "current"
-submenu = "Apifox Sync"
+submenu = "Apifox MultiSync"
 
 [[contributes.menus]]
 menu = "editor.context"
 command = "select"
-submenu = "Apifox Sync"
+submenu = "Apifox MultiSync"
 
 [[contributes.menus]]
 menu = "editor.context"
 command = "preview"
-submenu = "Apifox Sync"
+submenu = "Apifox MultiSync"
 
 [[contributes.menus]]
 menu = "editor.context"
 command = "spec"
-submenu = "Apifox Sync"
+submenu = "Apifox MultiSync"
 
 [[contributes.menus]]
 menu = "projectView.context"
 command = "scope"
-submenu = "Apifox Sync"
+submenu = "Apifox MultiSync"
 
 [[contributes.menus]]
 menu = "projectView.context"
 command = "current"
-submenu = "Apifox Sync"
+submenu = "Apifox MultiSync"
 
 [[contributes.menus]]
 menu = "projectView.context"
 command = "spec"
-submenu = "Apifox Sync"
+submenu = "Apifox MultiSync"

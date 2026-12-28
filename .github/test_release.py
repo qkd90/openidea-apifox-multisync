@@ -32,7 +32,7 @@ class ReleaseTests(unittest.TestCase):
         major, minor, point = current.split(".")
         self.version = f"{major}.{minor}.{int(point) + 1}"
         self.tag = "v" + self.version
-        self.branch = f"apifox-sync-{self.tag}"
+        self.branch = f"apifox-multisync-{self.tag}"
         self.repo = self.base / "plugin.git"
         self.upstream = self.base / "registry"
         self.fork = self.base / "fork.git"
@@ -140,6 +140,29 @@ class ReleaseTests(unittest.TestCase):
         self.receipts[0]["assets"][0]["digest"] = "sha256:other"
         with self.assertRaisesRegex(RuntimeError, "不同附件"):
             self.execute()
+
+    def test_repository_rename_requires_verified_redirect_and_preserves_history(self):
+        file = self.upstream / r.ENTRY
+        origin = f"https://github.com/{r.SOURCE}"
+        prior = f"https://github.com/{r.OWNER}/previous-plugin"
+        digest = "a" * 64
+        file.write_text(file.read_text().replace(origin, prior) +
+                        f'package = "{prior}/releases/download/v0.1.0/plugin.oiplugin"\nsha256 = "{digest}"\n')
+        r.git(*r.IDENTITY, "commit", "-qam", "previous address", cwd=self.upstream)
+        with self.assertRaisesRegex(RuntimeError, "登记地址与当前源码仓库不匹配"):
+            self.execute()
+        self.assertFalse(self.receipts)
+        with patch.object(r, "github", return_value=lambda *args: (
+            r.SOURCE if args == ("api", f"repos/{r.OWNER}/previous-plugin", "--jq", ".full_name")
+            else self.gh(*args)
+        )):
+            self.execute()
+        entry = r.tomllib.loads(r.git("show", f"{self.branch}:{r.ENTRY}", cwd=self.fork))
+        self.assertEqual(entry["repository"], origin)
+        self.assertEqual(entry["versions"][0]["sha256"], "a" * 64)
+        self.assertEqual(entry["versions"][0]["package"], f"{origin}/releases/download/v0.1.0/plugin.oiplugin")
+        self.assertEqual(entry["versions"][1]["package"],
+                         f"{origin}/releases/download/{self.tag}/{r.PLUGIN}-{self.version}.oiplugin")
 
     def test_source_changes_during_build_remain_local(self):
         original = (self.root / "plugin.toml").read_bytes()

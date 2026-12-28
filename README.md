@@ -1,16 +1,18 @@
-# Apifox Sync for OpenIDEA
+# Apifox MultiSync for OpenIDEA
 
 在 OpenIDEA 中扫描 Python、Go、Java 接口，预览 OpenAPI，按接口、文件、目录或整个扫描范围同步到 Apifox。开启保存时同步后，只发送新增或发生变化的接口及其关联模型。
 
-[下载最新安装包](https://github.com/qkd90/openidea-apifox-sync/releases/latest) · [Apifox 官方导入 API](https://apifox-openapi.apifox.cn/api-173409873) · [OpenIDEA 插件文档](https://openidea.sh/zh/plugins/quickstart) · [维护者发版](#维护者发版)
+[下载最新安装包](https://github.com/qkd90/openidea-apifox-multisync/releases/latest) · [Apifox 官方导入 API](https://apifox-openapi.apifox.cn/api-173409873) · [OpenIDEA 插件文档](https://openidea.sh/zh/plugins/quickstart) · [维护者发版](#维护者发版)
 
 ## 安装和首次使用
 
-1. 从 Releases 下载 `qkd90.apifox-sync-0.1.1.oiplugin`，在 OpenIDEA 的 **设置 → 插件 → 从插件包文件安装** 中打开。需要插件 API 1.21 或更高的兼容版本。从 v0.1.1 起由发布者 qkd90 签名。手动安装前可用同页的 SHA256SUMS 核对。
-2. 打开后端项目。按 `Ctrl+Shift+A`，搜索 `Apifox Sync`，选择 **打开接口列表**。也可以直接打开左侧 Apifox Sync 工具窗口。
-3. 右键项目树中的服务目录，选 **Apifox Sync → 设置扫描目录与路径前缀**。扫描目录使用相对路径，应包含路由注册文件、处理器和模型。默认不附加 URL 前缀。一个项目有多个服务时，建议每次只选一个服务。
+从 v0.1.2 起，插件在市场、工具窗口和命令菜单中统一显示为 **Apifox MultiSync**。在 OpenIDEA 的 **设置 → 插件 → 插件市场** 搜索 `Apifox MultiSync`，核对发布者 `qkd90`。插件 ID 仍为 `qkd90.apifox-sync`，旧版用户可直接更新，无需卸载。
+
+1. 从 Releases 下载 `qkd90.apifox-sync-0.1.2.oiplugin`，在 OpenIDEA 的 **设置 → 插件 → 从插件包文件安装** 中打开。需要插件 API 1.21 或更高的兼容版本。从 v0.1.1 起由发布者 qkd90 签名。手动安装前可用同页的 SHA256SUMS 核对。
+2. 打开后端项目。按 `Ctrl+Shift+A`，搜索 `Apifox MultiSync`，选择 **打开接口列表**。也可以直接打开左侧 Apifox MultiSync 工具窗口。
+3. 右键项目树中的服务目录，选 **Apifox MultiSync → 设置扫描目录与路径前缀**。扫描目录使用相对路径，应包含路由注册文件、处理器和模型。默认不附加 URL 前缀。一个项目有多个服务时，建议每次只选一个服务。
 4. 保存源码后点 **刷新**，双击接口可定位声明。点 **预览** 查看只读的 OpenAPI JSON。此时无需令牌或网络。
-5. 在 Apifox 账号设置中创建 API 访问令牌，填入 **OpenIDEA → 设置 → 插件 → Apifox Sync → Secrets → Apifox 访问令牌**。授权 Secrets 和 `api.apifox.com` 网络访问。请勿把令牌放进项目文件。
+5. 在 Apifox 账号设置中创建 API 访问令牌，填入 **OpenIDEA → 设置 → 插件 → Apifox MultiSync → Secrets → Apifox 访问令牌**。授权 Secrets 和 `api.apifox.com` 网络访问。请勿把令牌放进项目文件。
 6. 通过 **配置 Apifox 目标项目** 输入项目 ID。模块 ID、分支 ID、接口目录 ID 可留空，分别使用默认模块、主分支、根目录。它们都是数字 ID。首次使用建议明确填写测试分支 ID。
 7. 点击 **选择上传**，搜索并勾选接口，确认目标、数量及扫描提示。也可以在编辑器或项目树右键上传当前文件或目录。上传前会重新读取已保存的源码。
 
@@ -97,7 +99,7 @@ cargo run --locked --example inspect -- ./backend
 cargo run --locked --example inspect -- ./backend --json
 openidea-plugin build
 openidea-plugin check .
-openidea-plugin pack --out dist/qkd90.apifox-sync-0.1.1.oiplugin
+openidea-plugin pack --out dist/qkd90.apifox-sync-0.1.2.oiplugin
 ```
 
 上面的打包命令仅供本地调试。正式发布请按[维护者发版](#维护者发版)操作，脚本会使用发布者密钥签名。
@@ -110,20 +112,20 @@ openidea-plugin pack --out dist/qkd90.apifox-sync-0.1.1.oiplugin
 
 ### 第一步　检查版本和待发布的改动
 
-在 `openidea-apifox-sync` 仓库根目录打开 PowerShell，确认当前分支是 `main`，再查看 [plugin.toml](plugin.toml) 中的当前版本。
+在 `openidea-apifox-multisync` 仓库根目录打开 PowerShell，确认当前分支是 `main`，再查看 [plugin.toml](plugin.toml) 中的当前版本。
 
 ```powershell
 git status --short --branch
 Select-String -Path .\plugin.toml -Pattern '^version ='
 ```
 
-- 新版本用三段数字表示，必须高于当前版本。下文以从 `0.1.1` 升到 `0.1.2` 为例，请把命令里的 `0.1.2` 换成你的目标版本。无需提前修改版本文件或创建标签。
+- 新版本用三段数字表示，必须高于当前版本。下文以从 `0.1.2` 升到 `0.1.3` 为例，请把命令里的 `0.1.3` 换成你的目标版本。无需提前修改版本文件或创建标签。
 - 确认本地未推送的提交和本次改动都可以公开。脚本会一并提交已跟踪的插件源码、测试、示例、语言文件、图标、许可证和发版相关文件的修改。新增源码先用 `git add -- 文件路径` 逐个选定。同一文件只暂存了部分修改，或存在范围外的已跟踪改动时，脚本会停止。
 
 ### 第二步　预演（可选）
 
 ```powershell
-.\release.cmd 0.1.2 --dry-run
+.\release.cmd 0.1.3 --dry-run
 ```
 
 看到“预演通过”后即可用同一版本号正式发布。预演会读取 GitHub 状态，在临时副本中更新版本、运行测试和 Clippy、构建 Wasm、签名并执行 `openidea-plugin check`。它不会修改源码、推送分支或发布 Release。首次市场登记尚未合并时，可以预演，正式发布需等登记合并。
@@ -131,16 +133,16 @@ Select-String -Path .\plugin.toml -Pattern '^version ='
 ### 第三步　正式发布到 GitHub
 
 ```powershell
-.\release.cmd 0.1.2
+.\release.cmd 0.1.3
 ```
 
-**这条命令会公开发布。** 脚本会重新执行检查，提交新版源码，同时推送 `main` 和 `v0.1.2` 标签。随后上传签名安装包和 `SHA256SUMS`，校验附件后发布 [GitHub Release](https://github.com/qkd90/openidea-apifox-sync/releases)。
+**这条命令会公开发布。** 脚本会重新执行检查，提交新版源码，同时推送 `main` 和 `v0.1.3` 标签。随后上传签名安装包和 `SHA256SUMS`，校验附件后发布 [GitHub Release](https://github.com/qkd90/openidea-apifox-multisync/releases)。
 
-脚本还会基于[官方市场仓库](https://github.com/l0ng-ai/openidea-plugins#publishing-a-plugin)的最新 `main`，在自己的 Fork 中创建 `apifox-sync-v0.1.2` 分支，追加本次版本记录。无需手动同步 Fork 或编辑 TOML。
+脚本还会基于[官方市场仓库](https://github.com/l0ng-ai/openidea-plugins#publishing-a-plugin)的最新 `main`，在自己的 Fork 中创建 `apifox-multisync-v0.1.3` 分支，追加本次版本记录。无需手动同步 Fork 或编辑 TOML。
 
 ### 第四步　手动提交市场 PR
 
-1. 打开终端最后打印的链接。关闭终端后，也可以从 `dist/v0.1.2/PR.txt` 找回链接，目录名随版本变化。
+1. 打开终端最后打印的链接。关闭终端后，也可以从 `dist/v0.1.3/PR.txt` 找回链接，目录名随版本变化。
 2. 确认目标是 `l0ng-ai/openidea-plugins` 的 `main`，来源是 `qkd90/openidea-plugins` 的本次发版分支。
 3. 检查 **Files changed**，应只有 `plugins/qkd90.apifox-sync.toml` 新增一段 `[[versions]]`，版本、下载地址和 SHA-256 应与本次 Release 一致。
 4. 核对预填的标题和说明，点击 **Create pull request**。脚本只生成链接，提交后可在该 PR 查看自动检查和审核进度。

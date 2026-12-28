@@ -155,8 +155,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
-name = "openidea-apifox-sync"
-version = "0.1.1"
+name = "openidea-apifox-multisync"
+version = "0.1.2"
 dependencies = [
  "openidea-plugin",
  "regex-lite",

@@ -73,10 +73,10 @@ impl Target {
 
     pub fn upload(&self, doc: &Value, expected: usize) -> Result<String, Error> {
         if self.project == 0 {
-            return Err("请先在 Apifox Sync 中配置目标项目".into());
+            return Err("请先在 Apifox MultiSync 中配置目标项目".into());
         }
         if !host::secret_is_set("apifox-token") {
-            return Err("请在设置 → 插件 → Apifox Sync → Secrets 配置 Apifox Access Token，并授予密钥和网络权限".into());
+            return Err("请在设置 → 插件 → Apifox MultiSync → Secrets 配置 Apifox Access Token，并授予密钥和网络权限".into());
         }
         let mut opts = json!({
             "endpointOverwriteBehavior":"AUTO_MERGE", "schemaOverwriteBehavior":"AUTO_MERGE",

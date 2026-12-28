@@ -1,5 +1,5 @@
 //! 离线验收入口，默认仅输出清单，--json 将文档写到标准输出。
-use openidea_apifox_sync::scan::{self, Files};
+use openidea_apifox_multisync::scan::{self, Files};
 use std::{env, fs, path::PathBuf};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = PathBuf::from(env::args().nth(1).ok_or("请指定源码目录")?).canonicalize()?;

@@ -1,4 +1,4 @@
-"""Apifox Sync 发布工具。可从根目录的 release.cmd 或 release.ps1 运行。"""
+"""Apifox MultiSync 发布工具。可从根目录的 release.cmd 或 release.ps1 运行。"""
 import argparse
 import hashlib
 import json
@@ -19,7 +19,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNER, PLUGIN = "qkd90", "qkd90.apifox-sync"
-SOURCE = f"{OWNER}/openidea-apifox-sync"
+SOURCE = f"{OWNER}/openidea-apifox-multisync"
 UPSTREAM, FORK = "l0ng-ai/openidea-plugins", f"{OWNER}/openidea-plugins"
 ENTRY = f"plugins/{PLUGIN}.toml"
 PUBLISHER = f"publishers/{OWNER}.toml"
@@ -121,7 +121,7 @@ def package(src, out, publisher):
         f"--remap-path-prefix={path}={alias}" for path, alias in paths)
     run("cargo", "build", "--locked", "--release", "--target", "wasm32-wasip2",
         "--config", "profile.release.build-override.opt-level=1", cwd=src, env=env, live=True)
-    wasm = ROOT / "target/wasm32-wasip2/release/openidea_apifox_sync.wasm"
+    wasm = ROOT / "target/wasm32-wasip2/release/openidea_apifox_multisync.wasm"
     (src / "dist").mkdir(exist_ok=True)
     shutil.copyfile(wasm, src / "dist/plugin.wasm")
     run(cli, "pack", src, "--publisher", OWNER, "--key", key, "--out", out, env=env, live=True)
@@ -172,12 +172,12 @@ def snapshot(src=None):
 
 def bump(src, old, version):
     before = tomllib.loads((src / "plugin.toml").read_text(encoding="utf-8"))["change-notes"]
-    after = f"Apifox Sync v{version} (see GitHub Releases)."
+    after = f"Apifox MultiSync v{version} (see GitHub Releases)."
     for name in META:
         path = src / name
         text = path.read_text(encoding="utf-8")
         if name in ("Cargo.toml", "plugin.toml", "Cargo.lock"):
-            prefix = 'name = "openidea-apifox-sync"\n' if name == "Cargo.lock" else ""
+            prefix = 'name = "openidea-apifox-multisync"\n' if name == "Cargo.lock" else ""
             pattern = "(?m)^" + re.escape(prefix + f'version = "{old}"') + "$"
             text, n = re.subn(pattern, prefix + f'version = "{version}"', text)
             if n != 1:
@@ -189,7 +189,7 @@ def bump(src, old, version):
                 raise RuntimeError("无法更新 plugin.toml 的版本说明。")
         if name == "locales/zh-CN.json":
             locale = json.loads(text)
-            notes = f"Apifox Sync v{version}，更新详情见 GitHub Releases。"
+            notes = f"Apifox MultiSync v{version}，更新详情见 GitHub Releases。"
             locale = {after if k == before else k: v for k, v in locale.items()}
             locale[after] = notes
             text = json.dumps(locale, ensure_ascii=False, indent=2) + "\n"
@@ -207,7 +207,7 @@ def publish_assets(gh, tag, files, commit):
     release = find_release()
     if not release:
         gh("release", "create", tag, "--repo", SOURCE, "--verify-tag", "--target", commit,
-           "--draft", "--title", f"Apifox Sync {tag}", "--generate-notes")
+           "--draft", "--title", f"Apifox MultiSync {tag}", "--generate-notes")
         release = find_release()
     if not release or release["prerelease"]:
         raise RuntimeError("没有找到对应的正式版本或发布草稿。")
@@ -230,7 +230,7 @@ def publish_assets(gh, tag, files, commit):
 
 
 def release(version, dry, tmp):
-    tag, branch = f"v{version}", f"apifox-sync-v{version}"
+    tag, branch = f"v{version}", f"apifox-multisync-v{version}"
     message = f"Release {PLUGIN} {tag}"
     origin = f"https://github.com/{SOURCE}"
     fork = f"https://github.com/{FORK}.git"
@@ -276,8 +276,21 @@ def release(version, dry, tmp):
     publisher = tomllib.loads((registry / PUBLISHER).read_text(encoding="utf-8"))
     original = entry.read_text(encoding="utf-8")
     info = tomllib.loads(original)
-    if OWNER not in publisher["owners"] or info["repository"].rstrip("/") != origin:
-        raise RuntimeError("发布者或登记仓库与预期不一致。")
+    if OWNER not in publisher["owners"]:
+        raise RuntimeError("当前账号不是已登记的发布者。")
+    listed = info["repository"].rstrip("/")
+    if listed != origin:
+        # 仓库改名后，只有 GitHub 确认旧地址仍指向同一仓库时才迁移登记和历史下载地址。
+        prefix = f"https://github.com/{OWNER}/"
+        slug = listed.removeprefix(prefix)
+        if (not listed.startswith(prefix) or not re.fullmatch(r"[A-Za-z0-9_.-]+", slug)
+                or slug in (".", "..") or gh("api", f"repos/{OWNER}/{slug}", "--jq", ".full_name") != SOURCE):
+            raise RuntimeError("市场登记地址与当前源码仓库不匹配。")
+        original = original.replace(f'"{listed}/releases/download/', f'"{origin}/releases/download/')
+        original = original.replace(f'"{info["repository"]}"', f'"{origin}"', 1)
+        info = tomllib.loads(original)
+        if info["repository"] != origin:
+            raise RuntimeError("市场登记地址更新失败。")
     if any(item["version"] == version for item in info["versions"]):
         raise RuntimeError(f"{tag} 已在市场登记。")
 

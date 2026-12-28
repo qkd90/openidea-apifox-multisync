@@ -13,14 +13,14 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
-const TITLE: &str = "Apifox Sync";
+const TITLE: &str = "Apifox MultiSync";
 const VIEW: &str = "routes";
 const LIMIT: u32 = 2500;
 const MAX_BYTES: usize = 24 * 1024 * 1024;
 
 #[derive(Default)]
-pub struct ApifoxSync;
-register_plugin!(ApifoxSync, views);
+pub struct ApifoxMultiSync;
+register_plugin!(ApifoxMultiSync, views);
 
 #[derive(Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -167,7 +167,7 @@ fn selected(ctx: &Invocation, root: &str) -> Result<String, Error> {
     local(root, &path).ok_or_else(|| "请在当前项目内选择文件".into())
 }
 
-impl ApifoxSync {
+impl ApifoxMultiSync {
     fn execute(&mut self, id: &str, ctx: &Invocation) -> Result<(), Error> {
         if id == "permissions" {
             return host::open_permissions();
@@ -456,7 +456,7 @@ impl ApifoxSync {
     }
 }
 
-impl Plugin for ApifoxSync {
+impl Plugin for ApifoxMultiSync {
     fn run_command(
         &mut self,
         id: &str,
@@ -478,7 +478,7 @@ impl Plugin for ApifoxSync {
     }
 }
 
-impl Views for ApifoxSync {
+impl Views for ApifoxMultiSync {
     fn render(
         &mut self,
         _view: &str,

@@ -1,4 +1,4 @@
-use openidea_apifox_sync::scan::{Files, scan};
+use openidea_apifox_multisync::scan::{Files, scan};
 use serde_json::{Value as V, json};
 
 fn spec(files: &[(&str, &str)]) -> V {

@@ -1,4 +1,4 @@
-use openidea_apifox_sync::ApifoxSync;
+use openidea_apifox_multisync::ApifoxMultiSync;
 use openidea_plugin::{
     Event, HttpResponse, Plugin,
     mock::MockHost,
@@ -27,7 +27,7 @@ fn host() -> MockHost {
     for value in ["42", "7", "8", "9"] {
         h.answer_next_prompt(Some(&[value]));
     }
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("configure", &h.invocation(), None)
         .unwrap();
     h.on_fetch(|req|{
@@ -39,7 +39,7 @@ fn host() -> MockHost {
     h
 }
 fn saved(h: &MockHost, path: &str) {
-    let mut plugin = ApifoxSync;
+    let mut plugin = ApifoxMultiSync;
     for _ in 0..2 {
         plugin.handle_events(&[Event::FileSaved(path.into())], &h.invocation());
     }
@@ -53,7 +53,7 @@ fn saved(h: &MockHost, path: &str) {
 fn offline_scan_cancel_and_select_upload_only_one_operation() {
     let h = host();
     let ctx = h.invocation();
-    let mut plugin = ApifoxSync;
+    let mut plugin = ApifoxMultiSync;
     plugin.run_command("scan", &ctx, None).unwrap();
     let view = plugin.render("routes", None, &ctx).unwrap();
     let Body::Tree(rows) = view.body else {
@@ -101,7 +101,7 @@ fn offline_scan_cancel_and_select_upload_only_one_operation() {
 fn saves_debounce_diff_nested_models_and_ignore_drafts() {
     let h = host();
     let ctx = h.invocation();
-    let mut plugin = ApifoxSync;
+    let mut plugin = ApifoxMultiSync;
     plugin.handle_events(&[Event::FileSaved("web/api.py".into())], &ctx);
     assert!(h.timers().is_empty());
     h.answer_next_prompt(Some(&["confirm"]));
@@ -132,7 +132,7 @@ fn saves_debounce_diff_nested_models_and_ignore_drafts() {
 fn partial_failure_keeps_previous_fingerprints() {
     let h = host();
     h.answer_next_prompt(Some(&["yes"]));
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("auto", &h.invocation(), None)
         .unwrap();
     h.on_fetch(|_| {
@@ -161,17 +161,17 @@ fn switches_and_unrelated_saves_do_not_reuse_target() {
     h.add_file("other/api.py", "@app.get('/other')\ndef ping(): pass");
     h.answer_next_prompt(Some(&["web"]));
     h.answer_next_prompt(Some(&["/v1"]));
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("scope", &h.invocation(), None)
         .unwrap();
     h.answer_next_prompt(Some(&["yes"]));
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("auto", &h.invocation(), None)
         .unwrap();
     let req = h.requests();
     let data = String::from_utf8_lossy(req[0].body.as_ref().unwrap());
     assert!(data.contains("/v1/items") && !data.contains("/other"));
-    ApifoxSync.handle_events(
+    ApifoxMultiSync.handle_events(
         &[
             Event::FileSaved("/project/other/api.py".into()),
             Event::FileSaved("/project/web2/api.py".into()),
@@ -180,7 +180,7 @@ fn switches_and_unrelated_saves_do_not_reuse_target() {
     );
     assert!(h.timers().is_empty());
     h.set_project_root(Some("/project2"));
-    ApifoxSync.handle_events(
+    ApifoxMultiSync.handle_events(
         &[Event::FileSaved("/project2/web/api.py".into())],
         &h.invocation(),
     );
@@ -200,11 +200,11 @@ fn http_errors_do_not_enable_auto_or_echo_response() {
             })
         });
         h.answer_next_prompt(Some(&["yes"]));
-        let err = ApifoxSync
+        let err = ApifoxMultiSync
             .run_command("auto", &h.invocation(), None)
             .unwrap_err();
         assert!(!err.to_string().contains("private server details"));
-        ApifoxSync.handle_events(&[Event::FileSaved("web/api.py".into())], &h.invocation());
+        ApifoxMultiSync.handle_events(&[Event::FileSaved("web/api.py".into())], &h.invocation());
         assert!(h.timers().is_empty());
     }
 }
@@ -215,12 +215,12 @@ fn saved_spec_must_be_confirmed() {
     h.add_file("api.json",r#"{"openapi":"3.1.0","info":{"title":"API","version":"1"},"paths":{"/ping":{"get":{"responses":{"204":{"description":"OK"}}}}}}"#);
     h.open_editor("/project/api.json", "json", "{}", &[]);
     h.answer_next_prompt(None);
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("spec", &h.invocation(), None)
         .unwrap();
     assert!(h.requests().is_empty());
     h.answer_next_prompt(Some(&["yes"]));
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("spec", &h.invocation(), None)
         .unwrap();
     assert_eq!(h.requests().len(), 1);
@@ -230,12 +230,12 @@ fn saved_spec_must_be_confirmed() {
 fn offline_mode_needs_no_secret_or_network() {
     let h = MockHost::install().with_capabilities(&["project.read", "storage", "events"]);
     h.add_file("app.py", "@app.get('/ping')\ndef ping(): pass");
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("preview", &h.invocation(), None)
         .unwrap();
     assert!(h.requests().is_empty());
     assert!(
-        ApifoxSync
+        ApifoxMultiSync
             .run_command("timer", &h.invocation(), None)
             .is_err()
     );
@@ -261,7 +261,7 @@ public class ItemsController {
 }"#;
     h.add_file("catalog/ItemsController.java", controller);
     h.answer_next_prompt(Some(&["yes"]));
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("auto", &h.invocation(), None)
         .unwrap();
     assert_eq!(h.requests().len(), 1);
@@ -301,7 +301,7 @@ fn current_file_uses_project_mounts_and_never_sends_the_source() {
     h.add_file("web/api/routes.py","router = APIRouter()\n@router.get('/products')\ndef products(): return 'private implementation'");
     h.open_editor("/project/web/api/routes.py", "python", "", &[]);
     h.answer_next_prompt(Some(&["yes"]));
-    ApifoxSync
+    ApifoxMultiSync
         .run_command("current", &h.invocation(), None)
         .unwrap();
     let requests = h.requests();

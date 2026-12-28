@@ -1,6 +1,6 @@
 [package]
-name = "openidea-apifox-sync"
-version = "0.1.1"
+name = "openidea-apifox-multisync"
+version = "0.1.2"
 edition = "2024"
 publish = false
 license = "MIT"
